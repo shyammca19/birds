@@ -1,5 +1,6 @@
 import 'package:birds/bird.dart';
 import 'package:birds/bird_api_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class BirdListScreen extends StatefulWidget {
@@ -17,6 +18,42 @@ class _BirdListScreenState extends State<BirdListScreen> {
   void initState() {
     super.initState();
     _birdsFuture = _apiService.fetchBirds();
+  }
+
+  void _showBirdImageDialog(BuildContext context, String birdImage) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(24),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: CachedNetworkImage(
+              imageUrl: birdImage,
+              fit: BoxFit.contain,
+              placeholder: (context, url) => Container(
+                height: 300,
+                color: Colors.black87,
+                child: const Center(
+                  child: CircularProgressIndicator(color: Colors.teal),
+                ),
+              ),
+              errorWidget: (context, url, error) => Container(
+                height: 300,
+                color: Colors.black87,
+                child: const Icon(
+                  Icons.broken_image,
+                  color: Colors.teal,
+                  size: 50,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -99,32 +136,49 @@ class _BirdListScreenState extends State<BirdListScreen> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              // 1. Standalone Circular Image with White Border
-                              Container(
-                                width: 80,
-                                height: 80,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 3.0,
-                                  ),
+                              GestureDetector(
+                                onTap: () => _showBirdImageDialog(
+                                  context,
+                                  bird.imageUrl,
                                 ),
-                                child: ClipOval(
-                                  child: Image.network(
-                                    bird.imageUrl,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return Container(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primaryContainer,
-                                        child: const Icon(
-                                          Icons.ac_unit_outlined,
-                                          color: Colors.teal,
+                                child: Container(
+                                  width: 80,
+                                  height: 80,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 3.0,
+                                    ),
+                                  ),
+                                  child: ClipOval(
+                                    child: CachedNetworkImage(
+                                      imageUrl: bird.imageUrl,
+                                      fit: BoxFit.cover,
+                                      placeholder: (context, url) => Container(
+                                        color: Colors.grey[200],
+                                        child: const Center(
+                                          child: SizedBox(
+                                            width: 24,
+                                            height: 24,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2.5,
+                                              color: Colors.teal,
+                                            ),
+                                          ),
                                         ),
-                                      );
-                                    },
+                                      ),
+                                      errorWidget: (context, url, error) =>
+                                          Container(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.primaryContainer,
+                                            child: const Icon(
+                                              Icons.ac_unit_outlined,
+                                              color: Colors.teal,
+                                            ),
+                                          ),
+                                    ),
                                   ),
                                 ),
                               ),
